@@ -1,0 +1,55 @@
+# ==============================================================================
+# JamSejuk Monorepo - Git Ignore Rules
+# ==============================================================================
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python / uv / Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Data Engineering (dlt, DuckDB, Parquet Lake, dbt, Local SQLite Serving)
+.dlt/
+!.dlt/config.toml
+pipeline/data/.dlt_state/
+pipeline/data/bronze/
+pipeline/data/silver/
+pipeline/data/gold/
+pipeline/data/*.duckdb
+pipeline/data/*.duckdb.wal
+pipeline/data/*.sqlite3
+pipeline/data/*.sqlite3-*
+pipeline/dbt/target/
+pipeline/dbt/dbt_packages/
+pipeline/dbt/logs/
+pipeline/dbt/.user.yml
+
+# Frontend (Next.js / Node.js)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

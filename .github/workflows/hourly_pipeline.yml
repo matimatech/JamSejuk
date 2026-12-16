@@ -1,0 +1,52 @@
+name: JamSejuk Hourly Data Pipeline
+
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  hourly-refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+      FASTAPI_INTERNAL_BASE_URL: ${{ secrets.FASTAPI_INTERNAL_BASE_URL }}
+      JAMSEJUK_CACHE_TOKEN: ${{ secrets.JAMSEJUK_CACHE_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.11"
+
+      - name: Sync pipeline dependencies
+        working-directory: pipeline
+        run: uv sync
+
+      - name: Pull incremental user feedback from serving DB (when configured)
+        if: env.DATABASE_URL != ''
+        working-directory: pipeline
+        run: uv run python -m ingestion.feedback_puller
+
+      - name: Run dlt hourly ingestion (Open-Meteo + OpenAQ v3)
+        working-directory: pipeline
+        env:
+          DUCKDB_PATH: ./data/jamsejuk_warehouse.duckdb
+        run: uv run python -m ingestion.run_ingestion
+
+      - name: Build and test dbt Medallion & Star Schema models
+        working-directory: pipeline/dbt
+        env:
+          DUCKDB_PATH: ../data/jamsejuk_warehouse.duckdb
+        run: uv run dbt build --profiles-dir .
+
+      - name: Atomic sync Gold tables to PostgreSQL and warm FastAPI cache
+        if: env.DATABASE_URL != ''
+        working-directory: pipeline
+        env:
+          DUCKDB_PATH: ./data/jamsejuk_warehouse.duckdb
+        run: uv run python sync_to_postgres.py

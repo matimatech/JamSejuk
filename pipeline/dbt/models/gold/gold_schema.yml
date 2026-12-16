@@ -1,0 +1,139 @@
+version: 2
+
+models:
+  - name: gold_cities
+    description: "Tabel saji Gold daftar 9 kota aktif V1 dan status sensor terkini (1:1 PostgreSQL)."
+    columns:
+      - name: city_slug
+        data_tests:
+          - unique
+          - not_null
+      - name: city_name
+        data_tests:
+          - not_null
+      - name: timezone
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Asia/Jakarta
+                  - Asia/Makassar
+                  - Asia/Jayapura
+      - name: tz_label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - WIB
+                  - WITA
+                  - WIT
+      - name: active_source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - sensor_fisik
+                  - estimasi_model
+      - name: active_station_count
+        data_tests:
+          - not_null
+      - name: updated_at_utc
+        data_tests:
+          - not_null
+
+  - name: gold_hourly_scores
+    description: "Tabel saji Gold skor kenyamanan per jam untuk pita 48 jam aktif (1:1 PostgreSQL)."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_cities')
+                field: city_slug
+      - name: activity
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - olahraga_lari
+                  - komuter_motor
+                  - santai_keluarga
+      - name: hour_slot_utc
+        data_tests:
+          - not_null
+      - name: hour_local_label
+        data_tests:
+          - not_null
+      - name: comfort_score
+        data_tests:
+          - not_null
+      - name: data_source_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - sensor_fisik
+                  - estimasi_model
+      - name: hour_reason_text
+        data_tests:
+          - not_null
+
+  - name: gold_daily_decisions
+    description: "Tabel saji Gold keputusan jendela jam terbaik per kota, aktivitas, dan horison (54 baris)."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('gold_cities')
+                field: city_slug
+      - name: activity
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - olahraga_lari
+                  - komuter_motor
+                  - santai_keluarga
+      - name: horizon_mode
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - hari_ini
+                  - besok
+      - name: decision_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - ideal
+                  - compromise
+                  - no_ideal_window
+      - name: data_source_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - sensor_fisik
+                  - estimasi_model
+      - name: best_windows_json
+        data_tests:
+          - not_null
+      - name: avoid_windows_json
+        data_tests:
+          - not_null
+      - name: pipeline_updated_at_utc
+        data_tests:
+          - not_null

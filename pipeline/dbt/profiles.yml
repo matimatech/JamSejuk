@@ -1,0 +1,9 @@
+jamsejuk_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/jamsejuk_warehouse.duckdb') }}"
+      threads: 4
+      settings:
+        TimeZone: "UTC"

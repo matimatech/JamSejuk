@@ -1,0 +1,4 @@
+activity,activity_label,w_air,w_temp,w_rain,w_uv,w_wind,cap_rain_prob_pct,cap_rain_max_score,cap_us_aqi,cap_aqi_max_score,cap_wind_kmh,cap_wind_max_score
+olahraga_lari,Olahraga / Lari,0.35,0.30,0.20,0.10,0.05,70,35,155,30,,
+komuter_motor,Komuter Motor,0.15,0.15,0.45,0.05,0.20,70,35,,,35.0,35
+santai_keluarga,Santai / Keluarga,0.30,0.25,0.25,0.15,0.05,70,35,155,30,,

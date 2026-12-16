@@ -1,0 +1,59 @@
+name: "jamsejuk_dbt"
+version: "1.0.0"
+config-version: 2
+
+profile: "jamsejuk_dbt"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  bronze_base_path: "../data/bronze"
+  pipeline_now_utc: ""
+
+seeds:
+  jamsejuk_dbt:
+    +schema: main
+    cities_v1:
+      +column_types:
+        city_slug: varchar
+        city_name: varchar
+        province: varchar
+        latitude: double
+        longitude: double
+        timezone: varchar
+        tz_label: varchar
+        search_radius_km: double
+        display_order: integer
+    activities_v1:
+      +column_types:
+        activity: varchar
+        activity_label: varchar
+        w_air: double
+        w_temp: double
+        w_rain: double
+        w_uv: double
+        w_wind: double
+        cap_rain_prob_pct: smallint
+        cap_rain_max_score: smallint
+        cap_us_aqi: smallint
+        cap_aqi_max_score: smallint
+        cap_wind_kmh: double
+        cap_wind_max_score: smallint
+
+models:
+  jamsejuk_dbt:
+    bronze:
+      +materialized: view
+    silver:
+      +materialized: table
+    gold:
+      +materialized: table

@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_openmeteo_weather
+    description: "Staging view cuaca per jam Open-Meteo dari Parquet Bronze dengan deduplikasi terbaru."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+      - name: hour_slot_utc
+        data_tests:
+          - not_null
+      - name: apparent_temp_c
+        data_tests:
+          - not_null
+      - name: rain_prob_pct
+        data_tests:
+          - not_null
+
+  - name: stg_openmeteo_air
+    description: "Staging view kualitas udara per jam Open-Meteo dari Parquet Bronze."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+      - name: hour_slot_utc
+        data_tests:
+          - not_null
+      - name: model_pm25_ugm3
+        data_tests:
+          - not_null
+
+  - name: stg_openaq_sensors
+    description: "Staging view bacaan mentah sensor fisik OpenAQ v3 sebelum disaring 4 gerbang mutu."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+      - name: sensor_id
+        data_tests:
+          - not_null
+      - name: hour_slot_utc
+        data_tests:
+          - not_null
+
+  - name: stg_user_feedback
+    description: "Staging view umpan balik kenyamanan 1-klik pengguna untuk siklus kalibrasi V2."
+    columns:
+      - name: feedback_id
+        data_tests:
+          - unique
+          - not_null

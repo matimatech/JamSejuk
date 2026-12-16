@@ -1,0 +1,10 @@
+city_slug,city_name,province,latitude,longitude,timezone,tz_label,search_radius_km,display_order
+jakarta,Jakarta,DKI Jakarta,-6.2088,106.8456,Asia/Jakarta,WIB,25.0,1
+bandung,Bandung,Jawa Barat,-6.9175,107.6191,Asia/Jakarta,WIB,25.0,2
+surabaya,Surabaya,Jawa Timur,-7.2575,112.7521,Asia/Jakarta,WIB,25.0,3
+yogyakarta,Yogyakarta,DI Yogyakarta,-7.7956,110.3695,Asia/Jakarta,WIB,25.0,4
+semarang,Semarang,Jawa Tengah,-6.9667,110.4167,Asia/Jakarta,WIB,25.0,5
+medan,Medan,Sumatera Utara,3.5952,98.6722,Asia/Jakarta,WIB,25.0,6
+denpasar,Denpasar,Bali,-8.6705,115.2126,Asia/Makassar,WITA,25.0,7
+makassar,Makassar,Sulawesi Selatan,-5.1477,119.4327,Asia/Makassar,WITA,25.0,8
+jayapura,Jayapura,Papua,-2.5337,140.7181,Asia/Jayapura,WIT,25.0,9

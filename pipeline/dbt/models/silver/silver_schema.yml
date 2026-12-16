@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: dim_cities
+    description: "Dimensi 9 kota V1 Indonesia lintas WIB, WITA, dan WIT."
+    columns:
+      - name: city_slug
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - jakarta
+                  - bandung
+                  - surabaya
+                  - yogyakarta
+                  - semarang
+                  - medan
+                  - denpasar
+                  - makassar
+                  - jayapura
+      - name: timezone
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Asia/Jakarta
+                  - Asia/Makassar
+                  - Asia/Jayapura
+      - name: tz_label
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - WIB
+                  - WITA
+                  - WIT
+
+  - name: dim_activities
+    description: "Dimensi 3 mode aktivitas luar ruang beserta bobot dan ambang safety cap."
+    columns:
+      - name: activity
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - olahraga_lari
+                  - komuter_motor
+                  - santai_keluarga
+
+  - name: dim_sensors
+    description: "Dimensi status kesehatan terkini sensor fisik OpenAQ dengan evaluasi 4 gerbang mutu."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+      - name: sensor_id
+        data_tests:
+          - not_null
+      - name: is_healthy_sensor
+        data_tests:
+          - not_null
+
+  - name: fact_city_hourly_env
+    description: "Tabel fakta pusat Star Schema Silver dengan hybrid COALESCE fallback dan waktu lokal kota."
+    columns:
+      - name: city_slug
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cities')
+                field: city_slug
+      - name: hour_slot_utc
+        data_tests:
+          - not_null
+      - name: pm25_ugm3
+        data_tests:
+          - not_null
+      - name: us_aqi
+        data_tests:
+          - not_null
+      - name: data_source_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - sensor_fisik
+                  - estimasi_model

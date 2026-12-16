@@ -1,0 +1,1163 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "JamSejuk REST API",
+    "description": "Layanan OLTP pembaca skor kenyamanan aktivitas luar ruang untuk kota-kota di Indonesia (tanpa login, cache 3 lapis, dan umpan balik 1-klik idempotent).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/cities": {
+      "get": {
+        "summary": "Daftar 9 kota aktif V1 beserta zona waktu dan status sensor",
+        "operationId": "list_cities_api_v1_cities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitiesListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cities/{city_slug}/recommendations": {
+      "get": {
+        "summary": "Rekomendasi jendela jam terbaik per kota dan mode aktivitas",
+        "operationId": "get_city_recommendations_api_v1_cities__city_slug__recommendations_get",
+        "parameters": [
+          {
+            "name": "city_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City Slug"
+            }
+          },
+          {
+            "name": "activity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ActivityMode",
+              "default": "olahraga_lari"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/cities/{city_slug}/share-meta": {
+      "get": {
+        "summary": "Metadata SEO halaman kota, parameter kartu OG, dan teks berbagi WhatsApp",
+        "operationId": "get_city_share_meta_api_v1_cities__city_slug__share_meta_get",
+        "parameters": [
+          {
+            "name": "city_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City Slug"
+            }
+          },
+          {
+            "name": "activity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ActivityMode",
+              "default": "olahraga_lari"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareMetaResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/feedback": {
+      "post": {
+        "summary": "Rekam umpan balik kenyamanan 1-klik secara anonim dan idempotent",
+        "operationId": "create_feedback_api_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackCreateResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackCreateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "summary": "Pemeriksaan kesehatan server, koneksi database, dan usia pipa data",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/internal/cache/warm": {
+      "post": {
+        "summary": "Bersihkan dan hangatkan ulang TTLCache RAM setelah sinkronisasi pipa per jam",
+        "operationId": "warm_internal_cache_api_v1_internal_cache_warm_post",
+        "parameters": [
+          {
+            "name": "X-JamSejuk-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jamsejuk-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CacheWarmResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivityMode": {
+        "type": "string",
+        "enum": [
+          "olahraga_lari",
+          "komuter_motor",
+          "santai_keluarga"
+        ],
+        "title": "ActivityMode"
+      },
+      "ApiErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiErrorDetail"
+      },
+      "ApiErrorEnvelope": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ApiErrorEnvelope"
+      },
+      "AvoidWindowItem": {
+        "properties": {
+          "start_local": {
+            "type": "string",
+            "title": "Start Local"
+          },
+          "end_local": {
+            "type": "string",
+            "title": "End Local"
+          },
+          "worst_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Worst Score"
+          },
+          "reason_text": {
+            "type": "string",
+            "title": "Reason Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_local",
+          "end_local",
+          "worst_score",
+          "reason_text"
+        ],
+        "title": "AvoidWindowItem"
+      },
+      "BestWindowItem": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "start_local": {
+            "type": "string",
+            "title": "Start Local"
+          },
+          "end_local": {
+            "type": "string",
+            "title": "End Local"
+          },
+          "hour_slot_utc": {
+            "type": "string",
+            "title": "Hour Slot Utc"
+          },
+          "comfort_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Comfort Score"
+          },
+          "reason_text": {
+            "type": "string",
+            "title": "Reason Text"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/WindowMetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "start_local",
+          "end_local",
+          "hour_slot_utc",
+          "comfort_score",
+          "reason_text",
+          "metrics"
+        ],
+        "title": "BestWindowItem"
+      },
+      "CacheWarmResponse": {
+        "properties": {
+          "cleared_entries": {
+            "type": "integer",
+            "title": "Cleared Entries"
+          },
+          "warmed_entries": {
+            "type": "integer",
+            "title": "Warmed Entries"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cleared_entries",
+          "warmed_entries",
+          "status"
+        ],
+        "title": "CacheWarmResponse"
+      },
+      "CitiesListResponse": {
+        "properties": {
+          "updated_at_utc": {
+            "type": "string",
+            "title": "Updated At Utc"
+          },
+          "default_city_slug": {
+            "type": "string",
+            "title": "Default City Slug",
+            "default": "jakarta"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/CityListItem"
+            },
+            "type": "array",
+            "title": "Cities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "updated_at_utc",
+          "cities"
+        ],
+        "title": "CitiesListResponse"
+      },
+      "CityListItem": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "province": {
+            "type": "string",
+            "title": "Province"
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimezoneIANA"
+          },
+          "tz_label": {
+            "$ref": "#/components/schemas/TimezoneLabel"
+          },
+          "active_source": {
+            "$ref": "#/components/schemas/DataSourceType"
+          },
+          "active_station_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Active Station Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "province",
+          "timezone",
+          "tz_label",
+          "active_source",
+          "active_station_count"
+        ],
+        "title": "CityListItem"
+      },
+      "CitySummary": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "province": {
+            "type": "string",
+            "title": "Province"
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimezoneIANA"
+          },
+          "tz_label": {
+            "$ref": "#/components/schemas/TimezoneLabel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "province",
+          "timezone",
+          "tz_label"
+        ],
+        "title": "CitySummary"
+      },
+      "DataSourceInfo": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/DataSourceType"
+          },
+          "fallback_active": {
+            "type": "boolean",
+            "title": "Fallback Active"
+          },
+          "badge_text": {
+            "type": "string",
+            "title": "Badge Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "fallback_active",
+          "badge_text"
+        ],
+        "title": "DataSourceInfo"
+      },
+      "DataSourceType": {
+        "type": "string",
+        "enum": [
+          "sensor_fisik",
+          "estimasi_model"
+        ],
+        "title": "DataSourceType"
+      },
+      "DecisionStatus": {
+        "type": "string",
+        "enum": [
+          "ideal",
+          "compromise",
+          "no_ideal_window"
+        ],
+        "title": "DecisionStatus"
+      },
+      "FeedbackCreateRequest": {
+        "properties": {
+          "city_slug": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 2,
+            "title": "City Slug"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivityMode"
+          },
+          "hour_slot_utc": {
+            "type": "string",
+            "title": "Hour Slot Utc"
+          },
+          "is_comfortable": {
+            "type": "boolean",
+            "title": "Is Comfortable"
+          },
+          "displayed_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Displayed Score"
+          },
+          "data_source_type": {
+            "$ref": "#/components/schemas/DataSourceType"
+          },
+          "anon_client_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Anon Client Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_slug",
+          "activity",
+          "hour_slot_utc",
+          "is_comfortable",
+          "displayed_score",
+          "data_source_type",
+          "anon_client_id"
+        ],
+        "title": "FeedbackCreateRequest"
+      },
+      "FeedbackCreateResponse": {
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "title": "Recorded"
+          },
+          "duplicate_ignored": {
+            "type": "boolean",
+            "title": "Duplicate Ignored"
+          },
+          "feedback_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recorded",
+          "duplicate_ignored",
+          "message"
+        ],
+        "title": "FeedbackCreateResponse"
+      },
+      "FreshnessInfo": {
+        "properties": {
+          "updated_at_utc": {
+            "type": "string",
+            "title": "Updated At Utc"
+          },
+          "updated_at_local": {
+            "type": "string",
+            "title": "Updated At Local"
+          },
+          "updated_time_short": {
+            "type": "string",
+            "title": "Updated Time Short"
+          },
+          "age_minutes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Age Minutes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FreshnessStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "updated_at_utc",
+          "updated_at_local",
+          "updated_time_short",
+          "age_minutes",
+          "status"
+        ],
+        "title": "FreshnessInfo"
+      },
+      "FreshnessStatus": {
+        "type": "string",
+        "enum": [
+          "fresh",
+          "stale_warning",
+          "stale_critical"
+        ],
+        "title": "FreshnessStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "storage_backend": {
+            "type": "string",
+            "title": "Storage Backend"
+          },
+          "db_connected": {
+            "type": "boolean",
+            "title": "Db Connected"
+          },
+          "cache_entries": {
+            "type": "integer",
+            "title": "Cache Entries"
+          },
+          "pipeline_age_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pipeline Age Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "storage_backend",
+          "db_connected",
+          "cache_entries"
+        ],
+        "title": "HealthResponse"
+      },
+      "HorizonInfo": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/HorizonMode"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "target_date_local": {
+            "type": "string",
+            "title": "Target Date Local"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "label",
+          "target_date_local"
+        ],
+        "title": "HorizonInfo"
+      },
+      "HorizonMode": {
+        "type": "string",
+        "enum": [
+          "hari_ini",
+          "besok"
+        ],
+        "title": "HorizonMode"
+      },
+      "HourlyStripItem": {
+        "properties": {
+          "hour_local": {
+            "type": "string",
+            "title": "Hour Local"
+          },
+          "hour_slot_utc": {
+            "type": "string",
+            "title": "Hour Slot Utc"
+          },
+          "comfort_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Comfort Score"
+          },
+          "is_safety_capped": {
+            "type": "boolean",
+            "title": "Is Safety Capped"
+          },
+          "apparent_temp_c": {
+            "type": "number",
+            "title": "Apparent Temp C"
+          },
+          "us_aqi": {
+            "type": "integer",
+            "title": "Us Aqi"
+          },
+          "rain_prob_pct": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Rain Prob Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hour_local",
+          "hour_slot_utc",
+          "comfort_score",
+          "is_safety_capped",
+          "apparent_temp_c",
+          "us_aqi",
+          "rain_prob_pct"
+        ],
+        "title": "HourlyStripItem"
+      },
+      "LeastRiskWindowItem": {
+        "properties": {
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank",
+            "default": 1
+          },
+          "start_local": {
+            "type": "string",
+            "title": "Start Local"
+          },
+          "end_local": {
+            "type": "string",
+            "title": "End Local"
+          },
+          "hour_slot_utc": {
+            "type": "string",
+            "title": "Hour Slot Utc"
+          },
+          "comfort_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Comfort Score"
+          },
+          "reason_text": {
+            "type": "string",
+            "title": "Reason Text"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/WindowMetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_local",
+          "end_local",
+          "hour_slot_utc",
+          "comfort_score",
+          "reason_text",
+          "metrics"
+        ],
+        "title": "LeastRiskWindowItem"
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "city": {
+            "$ref": "#/components/schemas/CitySummary"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivityMode"
+          },
+          "horizon": {
+            "$ref": "#/components/schemas/HorizonInfo"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/FreshnessInfo"
+          },
+          "data_source": {
+            "$ref": "#/components/schemas/DataSourceInfo"
+          },
+          "decision_status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          },
+          "best_windows": {
+            "items": {
+              "$ref": "#/components/schemas/BestWindowItem"
+            },
+            "type": "array",
+            "title": "Best Windows"
+          },
+          "least_risk_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeastRiskWindowItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avoid_windows": {
+            "items": {
+              "$ref": "#/components/schemas/AvoidWindowItem"
+            },
+            "type": "array",
+            "title": "Avoid Windows"
+          },
+          "hourly_strip": {
+            "items": {
+              "$ref": "#/components/schemas/HourlyStripItem"
+            },
+            "type": "array",
+            "title": "Hourly Strip"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "activity",
+          "horizon",
+          "freshness",
+          "data_source",
+          "decision_status",
+          "best_windows",
+          "avoid_windows",
+          "hourly_strip"
+        ],
+        "title": "RecommendationResponse"
+      },
+      "SeoMetadataPayload": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "canonical_path": {
+            "type": "string",
+            "title": "Canonical Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "canonical_path"
+        ],
+        "title": "SeoMetadataPayload"
+      },
+      "ShareCardPayload": {
+        "properties": {
+          "og_image_path": {
+            "type": "string",
+            "title": "Og Image Path"
+          },
+          "headline_window": {
+            "type": "string",
+            "title": "Headline Window"
+          },
+          "headline_score": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Headline Score"
+          },
+          "headline_reason": {
+            "type": "string",
+            "title": "Headline Reason"
+          },
+          "avoid_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avoid Summary"
+          },
+          "source_badge": {
+            "type": "string",
+            "title": "Source Badge"
+          },
+          "whatsapp_text": {
+            "type": "string",
+            "title": "Whatsapp Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "og_image_path",
+          "headline_window",
+          "headline_score",
+          "headline_reason",
+          "source_badge",
+          "whatsapp_text"
+        ],
+        "title": "ShareCardPayload"
+      },
+      "ShareMetaResponse": {
+        "properties": {
+          "city_slug": {
+            "type": "string",
+            "title": "City Slug"
+          },
+          "city_name": {
+            "type": "string",
+            "title": "City Name"
+          },
+          "tz_label": {
+            "$ref": "#/components/schemas/TimezoneLabel"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivityMode"
+          },
+          "activity_label": {
+            "type": "string",
+            "title": "Activity Label"
+          },
+          "horizon_mode": {
+            "$ref": "#/components/schemas/HorizonMode",
+            "default": "hari_ini"
+          },
+          "horizon_label": {
+            "type": "string",
+            "title": "Horizon Label",
+            "default": "Hari Ini"
+          },
+          "decision_status": {
+            "$ref": "#/components/schemas/DecisionStatus"
+          },
+          "slot_version": {
+            "type": "string",
+            "title": "Slot Version"
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoMetadataPayload"
+          },
+          "share_card": {
+            "$ref": "#/components/schemas/ShareCardPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_slug",
+          "city_name",
+          "tz_label",
+          "activity",
+          "activity_label",
+          "decision_status",
+          "slot_version",
+          "seo",
+          "share_card"
+        ],
+        "title": "ShareMetaResponse"
+      },
+      "TimezoneIANA": {
+        "type": "string",
+        "enum": [
+          "Asia/Jakarta",
+          "Asia/Makassar",
+          "Asia/Jayapura"
+        ],
+        "title": "TimezoneIANA"
+      },
+      "TimezoneLabel": {
+        "type": "string",
+        "enum": [
+          "WIB",
+          "WITA",
+          "WIT"
+        ],
+        "title": "TimezoneLabel"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WindowMetrics": {
+        "properties": {
+          "apparent_temp_c": {
+            "type": "number",
+            "title": "Apparent Temp C"
+          },
+          "us_aqi": {
+            "type": "integer",
+            "title": "Us Aqi"
+          },
+          "pm25_ugm3": {
+            "type": "number",
+            "title": "Pm25 Ugm3"
+          },
+          "rain_prob_pct": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Rain Prob Pct"
+          },
+          "uv_index": {
+            "type": "number",
+            "title": "Uv Index"
+          },
+          "wind_kmh": {
+            "type": "number",
+            "title": "Wind Kmh"
+          }
+        },
+        "type": "object",
+        "required": [
+          "apparent_temp_c",
+          "us_aqi",
+          "pm25_ugm3",
+          "rain_prob_pct",
+          "uv_index",
+          "wind_kmh"
+        ],
+        "title": "WindowMetrics"
+      }
+    }
+  }
+}
